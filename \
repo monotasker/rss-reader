@@ -1,0 +1,30 @@
+package utils
+
+import (
+	"github.com/rivo/uniseg"
+)
+
+func VisualLength(s string) int {
+	return uniseg.StringWidth(s)
+}
+
+func Truncate(s string, limit int) string {
+	if uniseg.StringWidth(s) <= limit {
+		return s
+	}
+
+	var state int
+	availableSpace := limit - 3 // to allow for the ellipsis
+	totalWidth := 0
+	rest := s
+	byteIndex := 0
+
+	for totalWidth > availableSpace {
+		cluster, newRest, boundaries, newState := uniseg.StepString(rest, state)
+		rest = newRest
+		state = newState
+		byteIndex += len(cluster)
+		totalWidth += boundaries >> uniseg.ShiftWidth
+	}
+	return s[:byteIndex]
+}

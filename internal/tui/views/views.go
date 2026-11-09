@@ -8,7 +8,7 @@ package views
 import "context"
 
 type ViewState interface {
-	Render() error
+	Render(ctx context.Context) error
 	HandleKey(ctx context.Context, key string) (ViewState, error)
 	Name() string
 }

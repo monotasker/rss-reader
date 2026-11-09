@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/monotasker/rss-reader/internal/service"
 	"github.com/monotasker/rss-reader/internal/tui/shared"
@@ -24,7 +25,8 @@ func (v *FeedsView) Name() string {
 	return "FeedsView"
 }
 
-func (v *FeedsView) Render() error {
+func (v *FeedsView) Render(ctx context.Context) error {
+	fmt.Println("=== Feeds ===")
 	return nil
 }
 
@@ -38,6 +40,8 @@ func (v *FeedsView) HandleKey(ctx context.Context, key string) (ViewState, error
 		v.refresh()
 	case "q":
 		return nil, nil
+	case "i":
+		return NewItemsView(v.app, v.state)
 	case "escape":
 		return NewItemsView(v.app, v.state)
 	default:

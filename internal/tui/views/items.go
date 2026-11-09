@@ -2,6 +2,8 @@ package views
 
 import (
 	"context"
+	"fmt"
+	"slices"
 
 	"github.com/monotasker/rss-reader/internal/service"
 	"github.com/monotasker/rss-reader/internal/tui/shared"
@@ -24,7 +26,41 @@ func (v *ItemsView) Name() string {
 	return "ItemsView"
 }
 
-func (v *ItemsView) Render() error {
+func (v *ItemsView) Render(ctx context.Context) error {
+	items, err := v.app.ListItems(ctx, v.state.Filter)
+	if err != nil {
+		return fmt.Errorf("render items view: %w", err)
+	}
+	v.state.Items = items
+	if len(v.state.SelectedItems) <= 0 {
+		v.state.SelectedItems = append(v.state.SelectedItems, v.state.Items[0].ID)
+	}
+
+	width, height, err := shared.GetTerminalSize()
+	if err != nil {
+		return fmt.Errorf("get terminal size: %w", err)
+	}
+
+	displayItems := items
+	if len(v.state.Items)+2 > height {
+		displayItems = items[:height-4]
+	}
+
+	formatter := shared.PrintFormat{ScreenWidth: width, GutterLeft: 4}
+	lines := []string{
+		"=== Items ===",
+		"Press q to quit",
+	}
+	shared.PrintCentred(lines, formatter)
+	itemLines := shared.ListLines{}
+	for _, i := range displayItems {
+		checked := false
+		if slices.Contains(v.state.SelectedItems, i.ID) {
+			checked = true
+		}
+		itemLines = append(itemLines, shared.ListLine{Line: i.Title, Checked: checked})
+	}
+	shared.PrintLeftAligned(itemLines, formatter)
 	return nil
 }
 

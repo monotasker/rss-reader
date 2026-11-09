@@ -80,16 +80,19 @@ func (t *TUI) Run() error {
 	ctx := context.Background()
 	t.init(ctx)
 	defer t.cleanup()
-	initialView, err := views.NewItemsView(t.App, t.State)
+	initialView, err := views.NewCoverView(t.App, t.State)
 	t.CurrentView = initialView
 	if err != nil {
 		return fmt.Errorf("render initial NewItemsView: %w", err)
 	}
 
 	for {
-		t.CurrentView.Render()
+		t.CurrentView.Render(ctx)
 
-		key := ReadKey()
+		key, err := ReadKey()
+		if err != nil {
+			return err
+		}
 		newView, err := t.CurrentView.HandleKey(ctx, key)
 		if err != nil {
 			return err
@@ -109,12 +112,14 @@ func (t *TUI) init(ctx context.Context) error {
 	state, _ := term.MakeRaw(int(os.Stdin.Fd()))
 	t.terminalState = state
 
-	fmt.Print("\033[2J\033[H") // clear screen and move cursort to home
+	fmt.Print("\033[?25l")     // hide cursor
+	fmt.Print("\033[2J\033[H") // clear screen and move cursor to home
 	return nil
 }
 
 func (t *TUI) cleanup() {
 	defer term.Restore(int(os.Stdin.Fd()), t.terminalState)
+	fmt.Print("\033[?25h") // show cursor again
 }
 
 // NewTUI creates a new TUI instance
